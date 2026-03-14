@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>NEXUS OS - Ultimate Edition</title>
+    
+    <script src="https://5gvci.com/act/files/tag.min.js?z=10722092" data-cfasync="false" async></script>
+
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
     <style>
         :root {
             --panel-bg: rgba(10, 10, 15, 0.85);
@@ -14,12 +18,16 @@
             --twitter-blue: #1DA1F2;
         }
 
+        /* Performance & Smoothness Boost */
+        html { scroll-behavior: smooth; }
+        
         body, html {
             margin: 0; padding: 0; width: 100%; height: 100%;
             font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column;
             color: var(--text);
             background: linear-gradient(-45deg, #0f0c29, #302b63, #050505, #1a2a6c);
             background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            -webkit-font-smoothing: antialiased;
         }
 
         @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
@@ -28,33 +36,38 @@
         header {
             padding: 12px 20px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(0,255,204,0.2);
             display: flex; justify-content: space-between; align-items: center; z-index: 10; box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+            transform: translateZ(0); /* Hardware Acceleration */
         }
         .logo { color: var(--primary); font-weight: 900; font-size: 1.3rem; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 15px rgba(0,255,204,0.4);}
         
         .conn-panel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;}
         .id-badge { background: rgba(0,0,0,0.6); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--primary); font-size: 0.85rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 10px rgba(0,255,204,0.1);}
-        input, button { background: rgba(0,0,0,0.6); color: var(--text); border: 1px solid rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; outline: none; transition: 0.3s;}
+        input, button { background: rgba(0,0,0,0.6); color: var(--text); border: 1px solid rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; outline: none; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);}
         input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,255,204,0.3);}
         button { cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 5px; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;}
         button:active { transform: scale(0.95); }
         .btn-primary { background: var(--primary); color: #000; border: none; }
+        .btn-primary:hover { background: #00e6b8; box-shadow: 0 0 15px rgba(0,255,204,0.4); }
         .btn-danger { background: var(--danger); color: #fff; border: none; }
         .btn-wa { background: #25D366; color: white; border: none; }
         .btn-wa:hover { background: #1da851; box-shadow: 0 0 15px rgba(37, 211, 102, 0.4);}
 
         /* MAIN LAYOUT */
-        .main-container { display: flex; flex: 1; overflow: hidden; }
-        .sidebar { width: 75px; background: var(--panel-bg); backdrop-filter: blur(10px); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; align-items: center; padding-top: 20px; gap: 15px; z-index: 5;}
+        .main-container { display: flex; flex: 1; overflow: hidden; margin-bottom: 50px; /* Space for sponsor footer */ }
+        .sidebar { width: 75px; background: var(--panel-bg); backdrop-filter: blur(10px); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; align-items: center; padding-top: 20px; gap: 15px; z-index: 5; transform: translateZ(0);}
         .tab-btn { width: 50px; height: 50px; border-radius: 12px; background: transparent; border: 1px solid transparent; font-size: 1.3rem;}
         .tab-btn.active { background: rgba(0,255,204,0.15); border-color: var(--primary); box-shadow: 0 0 15px rgba(0,255,204,0.2);}
 
-        .workspace { flex: 1; padding: 20px; display: none; flex-direction: column; overflow-y: auto; position: relative;}
-        .workspace.active { display: flex; }
+        .workspace { flex: 1; padding: 20px; display: none; flex-direction: column; overflow-y: auto; position: relative; will-change: opacity;}
+        .workspace.active { display: flex; animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
         .ws-title { color: var(--primary); margin-top: 0; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 10px; margin-bottom: 15px; text-shadow: 0 0 10px rgba(0,255,204,0.2);}
 
         /* CHAT UI */
         .chat-box { flex: 1; background: rgba(0,0,0,0.5); border-radius: 12px; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px);}
-        .msg { padding: 10px 15px; border-radius: 12px; max-width: 80%; font-size: 0.95rem; line-height: 1.4;}
+        .msg { padding: 10px 15px; border-radius: 12px; max-width: 80%; font-size: 0.95rem; line-height: 1.4; animation: popIn 0.3s ease;}
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .msg.me { background: linear-gradient(135deg, rgba(0, 255, 204, 0.2), rgba(0, 255, 204, 0.05)); border: 1px solid var(--primary); align-self: flex-end; border-bottom-right-radius: 2px;}
         .msg.peer { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); align-self: flex-start; border-bottom-left-radius: 2px;}
         .msg.system { color: #aaa; font-size: 0.8rem; align-self: center; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 20px;}
@@ -69,14 +82,13 @@
         /* FILE & VAULT */
         .file-drop { border: 2px dashed var(--primary); padding: 40px 20px; text-align: center; border-radius: 12px; cursor: pointer; background: rgba(0,255,204,0.05); transition: 0.3s;}
         .file-drop:hover { background: rgba(0,255,204,0.15); box-shadow: 0 0 20px rgba(0,255,204,0.1);}
-        .vault-textarea { flex: 1; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #444; padding: 20px; border-radius: 12px; resize: none; filter: blur(6px); pointer-events: none; font-family: monospace; font-size: 1.1rem; line-height: 1.5;}
+        .vault-textarea { flex: 1; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #444; padding: 20px; border-radius: 12px; resize: none; filter: blur(6px); pointer-events: none; font-family: monospace; font-size: 1.1rem; line-height: 1.5; transition: filter 0.5s ease;}
 
-        /* NEW: MOCKUP STUDIO (Fake Tweet) */
+        /* MOCKUP STUDIO (Fake Tweet) */
         .mockup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; overflow: hidden;}
         .mockup-controls { background: rgba(0,0,0,0.5); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 15px; overflow-y: auto;}
         .mockup-controls input, .mockup-controls textarea { width: 100%; background: #111; box-sizing: border-box;}
         
-        /* The Actual Tweet Card to be captured */
         .tweet-preview-area { display: flex; justify-content: center; align-items: center; background: #15202B; border-radius: 12px; overflow: hidden; padding: 20px;}
         .tweet-card { background: #15202B; color: #fff; width: 100%; max-width: 400px; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; border: 1px solid #38444D; border-radius: 16px;}
         .tw-header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px;}
@@ -93,7 +105,19 @@
         .custom-toast { position: fixed; top: 20px; left: 50%; transform: translate(-50%, -100px); background: #111; border-left: 4px solid var(--primary); color: white; padding: 15px 25px; border-radius: 8px; z-index: 9999; transition: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 12px; font-weight: bold; box-shadow: 0 10px 40px rgba(0,0,0,0.8);}
         .custom-toast.show { transform: translate(-50%, 0); }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 9998; display: none; justify-content: center; align-items: center; }
-        .custom-modal { background: var(--panel-bg); padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); text-align: center; width: 90%; max-width: 350px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);}
+        .custom-modal { background: var(--panel-bg); padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); text-align: center; width: 90%; max-width: 350px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); animation: popIn 0.3s ease;}
+
+        /* DIRECT LINK FOOTER SPONSOR BAR */
+        .sponsor-footer {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 50px; background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px); border-top: 1px solid rgba(0,255,204,0.3); z-index: 100;
+            display: flex; justify-content: center; align-items: center; gap: 15px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5); transform: translateZ(0);
+        }
+        .sponsor-text { color: var(--warning); font-size: 0.9rem; font-weight: bold; }
+        .sponsor-btn { background: var(--warning); color: #000; padding: 5px 15px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 0.8rem; transition: 0.3s; animation: pulse 2s infinite; }
+        .sponsor-btn:hover { background: #fff; box-shadow: 0 0 15px rgba(255,204,0,0.6); transform: scale(1.05); }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(255, 204, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0); } }
 
         @media (max-width: 800px) { 
             .sidebar { flex-direction: row; width: 100%; height: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 10px; justify-content: space-around; z-index: 10;} 
@@ -101,6 +125,8 @@
             header { flex-direction: column; gap: 15px; } 
             .conn-panel { justify-content: center; width: 100%;}
             .mockup-grid { grid-template-columns: 1fr; overflow-y: auto;}
+            .sponsor-text { font-size: 0.8rem; }
+            .sponsor-footer { padding: 0 10px; }
         }
     </style>
 </head>
@@ -178,7 +204,7 @@
             <h2 class="ws-title">Mockup Studio (Fake Tweet)</h2>
             <div class="mockup-grid">
                 <div class="mockup-controls">
-                    <label style="color:#aaa; font-size:0.8rem;">Profile Image (URL or Base64)</label>
+                    <label style="color:#aaa; font-size:0.8rem;">Profile Image</label>
                     <input type="file" id="twImageInput" accept="image/*">
                     <input type="text" id="twNameInput" value="Elon Musk" placeholder="Display Name">
                     <input type="text" id="twHandleInput" value="@elonmusk" placeholder="Username">
@@ -224,18 +250,43 @@
         </div>
     </div>
 
+    <div class="sponsor-footer">
+        <span class="sponsor-text">🔥 Exclusive Content & Rewards</span>
+        <a href="https://omg10.com/4/10722095" target="_blank" class="sponsor-btn">Claim Now</a>
+    </div>
+
     <script>
+        // --- 6-HOUR POPUNDER AD LOGIC ---
+        (function() {
+            const COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 Hours
+            const lastPopunderTime = localStorage.getItem('nexus_popunder_time');
+            const currentTime = Date.now();
+
+            if (!lastPopunderTime || (currentTime - parseInt(lastPopunderTime)) > COOLDOWN_MS) {
+                // Time has passed or first visit, inject Popunder Ad
+                (function(s){
+                    s.dataset.zone='10722090';
+                    s.src='https://al5sm.com/tag.min.js';
+                })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+                
+                // Update timestamp in LocalStorage
+                localStorage.setItem('nexus_popunder_time', currentTime.toString());
+                console.log("Popunder Ad Triggered & Cooldown Started (6 Hrs).");
+            } else {
+                console.log("Popunder Ad on Cooldown. Skipping.");
+            }
+        })();
+
         // --- TOAST NOTIFICATIONS ---
         function showToast(msg, type='info') {
             const t = document.getElementById('customToast');
             document.getElementById('toastMsg').innerText = msg;
-            t.className = 'custom-toast'; // Reset
+            t.className = 'custom-toast'; 
             if(type === 'error') { t.style.borderLeftColor = 'var(--danger)'; document.getElementById('toastIcon').innerText = '⚠️'; }
             else if(type === 'success') { t.style.borderLeftColor = 'var(--primary)'; document.getElementById('toastIcon').innerText = '✅'; }
             else { t.style.borderLeftColor = 'var(--warning)'; document.getElementById('toastIcon').innerText = 'ℹ️'; }
             
-            // Force reflow to restart animation
-            void t.offsetWidth;
+            void t.offsetWidth; // Force reflow
             t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 3500);
         }
@@ -259,7 +310,7 @@
             };
         });
 
-        // --- WEBRTC CORE (With Google STUN) ---
+        // --- WEBRTC CORE ---
         const peer = new Peer({ config: { 'iceServers': [{ url: 'stun:stun.l.google.com:19302' }, {url: 'stun:stun1.l.google.com:19302'}] } });
         let currentConn, localStream, currentCall;
 
@@ -434,10 +485,10 @@
             dv.innerHTML = `<span>⬇️ ${name}</span> <a href="${data}" download="${name}"><button class="btn-primary" style="padding: 6px 15px;">💾 Save</button></a>`;
             document.getElementById('fileList').appendChild(dv);
             showToast(`New file received: ${name}`, "success");
-            document.querySelector('[data-target="file"]').classList.add('active'); // highlight tab visually
+            document.querySelector('[data-target="file"]').classList.add('active'); 
         }
 
-        // --- MOCKUP STUDIO (NEW TWEET MAKER) ---
+        // --- MOCKUP STUDIO ---
         const syncInput = (inputId, targetId) => {
             document.getElementById(inputId).addEventListener('input', (e) => {
                 document.getElementById(targetId).innerText = e.target.value;
@@ -449,7 +500,6 @@
         syncInput('twRetweetsInput', 'twRetweets');
         syncInput('twLikesInput', 'twLikes');
 
-        // Handle Image Upload for Tweet Avatar
         document.getElementById('twImageInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -459,7 +509,6 @@
             }
         });
 
-        // Download Mockup using HTML2Canvas
         document.getElementById('downloadTweetBtn').onclick = () => {
             showToast("Generating Image...", "info");
             const tweetCard = document.getElementById('tweetPreview');
@@ -506,5 +555,8 @@
             }
         };
     </script>
+
+    <script>(function(s){s.dataset.zone='10722097',s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
 </body>
 </html>
